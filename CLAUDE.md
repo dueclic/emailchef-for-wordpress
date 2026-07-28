@@ -10,6 +10,20 @@ Official Emailchef WordPress plugin (slug: `emailchef`). It syncs form submissio
 
 There is no asset build, no tests and no PHP linting configured. CSS/JS in `admin/css` and `admin/js` are plain hand-written files; PHP is loaded directly by WordPress.
 
+Toolchain: Node 20 (`.nvmrc`) + pnpm 9 (pinned via `packageManager`, use through corepack: `corepack enable` once, then plain `pnpm` works). It only exists for the dev environment and WP-CLI helper scripts — nothing compiles.
+
+## Local dev environment (wp-env)
+
+`@wordpress/env` (needs Docker) spins up WordPress with the plugin mounted and activated; config in `.wp-env.json` (PHP 8.2, `WP_DEBUG` on).
+
+```bash
+pnpm install
+pnpm run env:start    # http://localhost:8888 — admin: admin/password
+pnpm run env:stop
+pnpm run env:destroy  # remove containers + volumes
+pnpm run env:cli ...  # WP-CLI inside the container, e.g. pnpm run env:cli option get emailchef_settings
+```
+
 ## Release / versioning
 
 Releases are driven by **conventional commits** (`feat:`, `fix:`, …) via the custom `scripts/patch-version.sh`:
@@ -54,7 +68,7 @@ Single class holding the menu (`emailchef` top-level page — shows the settings
 ## Translations
 
 - All user-facing strings go through `__()`/`_e()` with the `emailchef` text domain.
-- Translations are delivered as automatic language packs from translate.wordpress.org (GlotPress), keyed on the `Text Domain` plugin header (`load_plugin_textdomain()` is deliberately not called). The `languages/` catalog (`emailchef.pot`, legacy `it_IT` files) is regenerated with WP-CLI: `wp i18n make-pot . languages/emailchef.pot`.
+- Translations are delivered as automatic language packs from translate.wordpress.org (GlotPress), keyed on the `Text Domain` plugin header (`load_plugin_textdomain()` is deliberately not called). The `languages/` catalog (`emailchef.pot`, legacy `it_IT` files) is regenerated with `pnpm run makepot` (wraps `wp i18n make-pot`; requires the `wp` binary — not installed by default).
 
 ## Conventions
 
