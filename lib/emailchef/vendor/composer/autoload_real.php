@@ -13,6 +13,9 @@ class ComposerAutoloaderInit07cf5c18a2947bb874182ce6a7f87c4a
         }
     }
 
+    /**
+     * @return \Composer\Autoload\ClassLoader
+     */
     public static function getLoader()
     {
         if (null !== self::$loader) {
@@ -20,31 +23,14 @@ class ComposerAutoloaderInit07cf5c18a2947bb874182ce6a7f87c4a
         }
 
         spl_autoload_register(array('ComposerAutoloaderInit07cf5c18a2947bb874182ce6a7f87c4a', 'loadClassLoader'), true, true);
-        self::$loader = $loader = new \Composer\Autoload\ClassLoader();
+        self::$loader = $loader = new \Composer\Autoload\ClassLoader(\dirname(__DIR__));
         spl_autoload_unregister(array('ComposerAutoloaderInit07cf5c18a2947bb874182ce6a7f87c4a', 'loadClassLoader'));
 
-        $map = require __DIR__ . '/autoload_namespaces.php';
-        foreach ($map as $namespace => $path) {
-            $loader->set($namespace, $path);
-        }
-
-        $map = require __DIR__ . '/autoload_psr4.php';
-        foreach ($map as $namespace => $path) {
-            $loader->setPsr4($namespace, $path);
-        }
-
-        $classMap = require __DIR__ . '/autoload_classmap.php';
-        if ($classMap) {
-            $loader->addClassMap($classMap);
-        }
+        require __DIR__ . '/autoload_static.php';
+        call_user_func(\Composer\Autoload\ComposerStaticInit07cf5c18a2947bb874182ce6a7f87c4a::getInitializer($loader));
 
         $loader->register(true);
 
         return $loader;
     }
-}
-
-function composerRequire07cf5c18a2947bb874182ce6a7f87c4a($file)
-{
-    require $file;
 }
