@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Patches plugin version, README, changelog and optionally creates a git tag.
+# Patches Stable tag and "== Changelog ==" in the WP.org readme from the
+# Version: header in emailchef.php, and optionally creates a git tag.
+#
+# Normally invoked by commit-and-tag-version (postbump lifecycle script in
+# .versionrc.js) during `pnpm run release`, after the version has been bumped.
+# Can also be run standalone.
 #
 # Usage:
-#   ./bin/patch-version.sh [OPTIONS]
+#   ./scripts/patch-version.sh [OPTIONS]
 #
 # Options:
 #   --tested-up <version>   Update "Tested up to" in README
@@ -94,8 +99,8 @@ build_changelog_from_commits() {
         echo "               (no previous tag found, taking all commits)" >&2
     fi
 
-    # Collect commit subjects
-    mapfile -t COMMITS < <(git log "$RANGE" --pretty=format:"%s" 2>/dev/null || true)
+    # Collect commit subjects (merge commits are noise in a changelog)
+    mapfile -t COMMITS < <(git log "$RANGE" --no-merges --pretty=format:"%s" 2>/dev/null || true)
 
     if [[ ${#COMMITS[@]} -eq 0 ]]; then
         echo "* Version $PLUGIN_VERSION"
