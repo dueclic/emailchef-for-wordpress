@@ -70,7 +70,10 @@ class emailchef
             require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
         }
 
-        $plugin_data = get_plugin_data(EMAILCHEF_PLUGIN_FILE_PATH);
+        // Skip markup and translation: headers are read at plugin load, before
+        // the init hook, and translating them here would trigger a too-early
+        // textdomain load (_load_textdomain_just_in_time notice since WP 6.7).
+        $plugin_data = get_plugin_data(EMAILCHEF_PLUGIN_FILE_PATH, false, false);
 
         $this->plugin_name = $plugin_data['Name'];
         $this->version = $plugin_data['Version'];
