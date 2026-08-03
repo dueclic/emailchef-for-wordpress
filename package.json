@@ -1,0 +1,22 @@
+{
+  "name": "emailchef-wordpress-plugin",
+  "version": "3.5.2",
+  "description": "Sync form submissions from WordPress form plugins into Emailchef lists",
+  "private": true,
+  "scripts": {
+    "makepot": "wp i18n make-pot . languages/emailchef.pot",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:destroy": "wp-env destroy",
+    "env:cli": "wp-env run cli wp"
+  },
+  "author": "dueclic",
+  "license": "GPL-2.0-or-later",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^10.0.0"
+  }
+}
