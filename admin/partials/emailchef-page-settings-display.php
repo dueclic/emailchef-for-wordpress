@@ -4,7 +4,12 @@
 <form action="<?php echo admin_url('options.php'); ?>" method="post" class="ecf-login-form" id="ecf-login-form">
 
     <?php
+    // get_option() returns false when the option does not exist yet
+    // (fresh install, or after invalid credentials have been wiped).
     $options = get_option('emailchef_settings');
+    if (!is_array($options)) {
+        $options = array();
+    }
     settings_fields('pluginPage');
     ?>
 
@@ -24,7 +29,7 @@
                    class="ecf-get-api"><?php _e('Get API Key', 'emailchef'); ?></a>
             </label>
 
-            <input class="ecf-input" type="text" value="<?php echo $options['consumer_key']; ?>" id="consumer_key"
+            <input class="ecf-input" type="text" value="<?php echo esc_attr($options['consumer_key'] ?? ''); ?>" id="consumer_key"
                    name="emailchef_settings[consumer_key]">
 
         </div>
@@ -50,7 +55,7 @@
             <label for="consumer_secret"><?php _e('Consumer Secret', 'emailchef'); ?>:</label>
 
             <input class="ecf-input" type="password" id="consumer_secret"
-                   value="<?php echo $options['consumer_secret']; ?>" name="emailchef_settings[consumer_secret]">
+                   value="<?php echo esc_attr($options['consumer_secret'] ?? ''); ?>" name="emailchef_settings[consumer_secret]">
 
         </div>
 
