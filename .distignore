@@ -1,0 +1,11 @@
+/.wordpress-org
+/.git
+/.github
+/.idea
+/.claude
+/node_modules
+/scripts
+.distignore
+.gitignore
+README.md
+CLAUDE.md
