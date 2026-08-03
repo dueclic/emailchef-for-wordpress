@@ -1,7 +1,4 @@
 {
-  "require": {
-    "nategood/httpful": "*"
-  },
   "autoload": {
     "psr-0": {
       "": "src/"

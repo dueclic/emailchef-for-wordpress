@@ -54,7 +54,7 @@ To support a new form plugin: add a driver class in `includes/drivers/forms/`, e
 
 ### API library (lib/emailchef/)
 
-Vendored PSR-4 library (`EMailChef\` namespace, Composer autoloader committed). `Service\ApiService::call()` wraps the vendored Httpful HTTP client against `https://app.emailchef.com` (endpoint overridable with the `emailchef_endpoint_url` filter), authenticating with `consumerKey`/`consumerSecret` headers. One class per API operation in `Command/Api/` (e.g. `GetListsCommand`, `CreateContactCommand`, `ImportContactsCommand`). Don't hand-edit `lib/emailchef/vendor/`.
+Vendored PSR-4 library (`EMailChef\` namespace, Composer autoloader committed). `Service\ApiService::call()` wraps the WordPress HTTP API (`wp_remote_request()`) against `https://app.emailchef.com` (endpoint overridable with the `emailchef_endpoint_url` filter), authenticating with `consumerKey`/`consumerSecret` headers; the JSON response body is decoded to objects and returned as `['body' => ..., 'code' => ...]`, and connection failures throw `\Exception`. One class per API operation in `Command/Api/` (e.g. `GetListsCommand`, `CreateContactCommand`, `ImportContactsCommand`). Don't hand-edit `lib/emailchef/vendor/`.
 
 ### Admin (admin/class-emailchef-admin.php)
 
