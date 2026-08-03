@@ -4,6 +4,8 @@
   "description": "Sync form submissions from WordPress form plugins into Emailchef lists",
   "private": true,
   "scripts": {
+    "release": "commit-and-tag-version",
+    "release:dry": "commit-and-tag-version --dry-run",
     "makepot": "wp i18n make-pot . languages/emailchef.pot",
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
@@ -17,6 +19,7 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@wordpress/env": "^10.0.0"
+    "@wordpress/env": "^10.0.0",
+    "commit-and-tag-version": "^12.5.0"
   }
 }

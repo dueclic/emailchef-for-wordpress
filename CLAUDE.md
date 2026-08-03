@@ -26,18 +26,19 @@ pnpm run env:cli ...  # WP-CLI inside the container, e.g. pnpm run env:cli optio
 
 ## Release / versioning
 
-Releases are driven by **conventional commits** (`feat:`, `fix:`, …) via the custom `scripts/patch-version.sh`:
+Releases are driven by **conventional commits** (`feat:`, `fix:`, …) via `commit-and-tag-version`:
 
 ```bash
-# 1. Bump the Version: header in emailchef.php by hand (the script reads it)
-# 2. Then:
-./scripts/patch-version.sh --tested-up 7.0 --tag
-git push origin HEAD <version>   # pushing the tag triggers the WP.org deploy
+pnpm run release:dry   # preview: next version + changelog (no side effects)
+pnpm run release       # bump versions, update changelogs, commit, create tag
+git push --follow-tags origin master   # push manually — this triggers the WP.org deploy
 ```
 
-The script patches `Stable tag:` (and optionally `Tested up to:`) in `.wordpress-org/readme/README.md`, builds the `== Changelog ==` entry from the conventional commits since the last tag (replacing an existing entry for the same version if present), commits as `chore(release): bump version to <version>` and creates the git tag. Tags are plain versions with no `v` prefix (e.g. `3.5.2`). Use `--changelog "<text>"` to override the auto-generated entry.
+`pnpm run release` computes the next semver from commits since the last tag and updates every version location in one commit: the `Version:` header in `emailchef.php`, `Stable tag:` in `.wordpress-org/readme/README.md`, `package.json`, and `CHANGELOG.md`. It also regenerates the user-facing `== Changelog ==` entry in the WP.org readme from the conventional commits (via `scripts/patch-version.sh`, hooked as the `postbump` lifecycle script). Config is in `.versionrc.js`; the custom updaters live in `scripts/version-updaters/`. Tags are plain versions with no `v` prefix (e.g. `3.5.2`). Never bump versions by hand.
 
-Deployment to the WordPress.org SVN repo happens automatically via GitHub Actions (`.github/workflows/deploy.yml`) when a git tag is pushed. `.distignore` controls what is excluded from the deployed zip (dev files like `CLAUDE.md`, `scripts/`, `.claude/` are excluded).
+`scripts/patch-version.sh` can still be run standalone, e.g. `--tested-up 7.0` to update `Tested up to:` or `--changelog "<text>"` to override the auto-generated readme entry (run before `pnpm run release`, or re-run after and amend).
+
+Deployment to the WordPress.org SVN repo happens automatically via GitHub Actions (`.github/workflows/deploy.yml`) when a git tag is pushed; the same workflow attaches the deployed zip to a GitHub release for the tag. A package check workflow (`.github/workflows/build.yml`) runs on every PR and uploads the zip as an artifact. `.distignore` controls what is excluded from the deployed zip (dev files like `CLAUDE.md`, `CHANGELOG.md`, `scripts/`, `.claude/` are excluded).
 
 ## Architecture
 

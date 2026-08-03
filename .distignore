@@ -9,6 +9,8 @@
 .gitignore
 README.md
 CLAUDE.md
+CHANGELOG.md
+.versionrc.js
 .nvmrc
 .wp-env.json
 .wp-env.override.json
