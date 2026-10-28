@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [3.6.1](https://github.com/dueclic/emailchef-for-wordpress/compare/3.6.0...3.6.1) (2026-10-28)
+
 ## [3.6.0](https://github.com/dueclic/emailchef-for-wordpress/compare/3.5.2...3.6.0) (2026-08-03)
 
 

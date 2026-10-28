@@ -1,6 +1,6 @@
 {
   "name": "emailchef-wordpress-plugin",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "description": "Sync form submissions from WordPress form plugins into Emailchef lists",
   "private": true,
   "scripts": {

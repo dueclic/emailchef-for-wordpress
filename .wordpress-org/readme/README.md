@@ -4,7 +4,7 @@ Donate link: https://www.dueclic.com
 Tags: emailchef, newsletter, marketing, automation, form
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 3.6.0
+Stable tag: 3.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,8 @@ Register for free in Emailchef and get your free trial period. Higher plans can 
 2. Connect your forms with Emailchef
 
 == Changelog ==
+= 3.6.1 =
+* declare compatibility with WordPress 7.1
 = 3.6.0 =
 * Feature: replace existing changelog entry when present
 * Fix: avoid array offset warning on settings page when option is missing
