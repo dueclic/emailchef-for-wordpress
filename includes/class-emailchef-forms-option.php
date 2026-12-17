@@ -51,6 +51,9 @@ class Emailchef_Forms_Option
         if (!(self::$option[$driver->getSlug()][$id]['listId'])) {
             return false;
         }
+        if (!isset(self::$option[$driver->getSlug()][$id]['field']) || !is_array(self::$option[$driver->getSlug()][$id]['field'])) {
+            return false;
+        }
         foreach (self::$option[$driver->getSlug()][$id]['field'] as $key => $value) {
             if ($value == 'email') {
                 return true;

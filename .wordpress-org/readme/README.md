@@ -3,8 +3,8 @@ Contributors: emailchef,dueclic
 Donate link: https://www.dueclic.com
 Tags: emailchef, newsletter, marketing, automation, form
 Requires at least: 5.0
-Tested up to: 7.1
-Stable tag: 3.6.1
+Tested up to: 7.2
+Stable tag: 3.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ Register for free in Emailchef and get your free trial period. Higher plans can 
 2. Connect your forms with Emailchef
 
 == Changelog ==
+= 3.6.2 =
+* Fix: keep form settings available when integration sync fails
+* Fix: show form loading errors instead of reloading the forms page
+* declare compatibility with WordPress 7.2
 = 3.6.1 =
 * declare compatibility with WordPress 7.1
 = 3.6.0 =

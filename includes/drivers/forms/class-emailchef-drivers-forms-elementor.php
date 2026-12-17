@@ -27,16 +27,42 @@ class Emailchef_Drivers_Forms_Elementor extends Emailchef_Drivers_Forms_Abstract
     private function extract_form_fields( $form ) {
         $fields = [];
 
-        if ( isset( $form['settings']['form_fields'] ) ) {
+        if ( isset( $form['settings']['form_fields'] ) && is_array( $form['settings']['form_fields'] ) ) {
             foreach ( $form['settings']['form_fields'] as $field ) {
+                if ( ! is_array( $field ) || empty( $field['custom_id'] ) || ! is_scalar( $field['custom_id'] ) ) {
+                    continue;
+                }
+
+                $field_type = isset( $field['field_type'] ) ? $field['field_type'] : 'text';
+                if ( in_array( $field_type, [ 'html', 'step', 'recaptcha', 'recaptcha_v3', 'honeypot' ], true ) ) {
+                    continue; // Not submitted as contact data.
+                }
+
+                $label = isset( $field['field_label'] ) && is_scalar( $field['field_label'] ) ? (string) $field['field_label'] : '';
+
                 $fields[] = [
-                    'id'    => $field['custom_id'],
-                    'title' => $field['field_label'],
+                    'id'    => (string) $field['custom_id'],
+                    'title' => '' !== trim( $label ) ? $label : (string) $field['custom_id'],
                 ];
             }
         }
 
         return $fields;
+    }
+
+    /**
+     * Elements data of an Elementor document, or null when the post is not built with Elementor.
+     */
+    private function get_elements_data( $post_id ) {
+        $document = \Elementor\Plugin::$instance->documents->get( $post_id );
+
+        if ( ! $document || ! $document->is_built_with_elementor() ) {
+            return null;
+        }
+
+        $content = $document->get_elements_data();
+
+        return is_array( $content ) ? $content : null;
     }
 
     private function find_elementor_forms( $elements ) {
@@ -46,7 +72,9 @@ class Emailchef_Drivers_Forms_Elementor extends Emailchef_Drivers_Forms_Abstract
             if ( isset( $element['widgetType'] ) && $element['widgetType'] === 'form' ) {
                 $forms[] = [
                     'id' => $element['id'],
-                    'name' => $element['settings']['form_name']
+                    'name' => isset( $element['settings']['form_name'] ) && is_scalar( $element['settings']['form_name'] )
+                        ? $element['settings']['form_name']
+                        : __( 'Form', 'emailchef' ),
                 ];
             }
 
@@ -76,10 +104,9 @@ class Emailchef_Drivers_Forms_Elementor extends Emailchef_Drivers_Forms_Abstract
         foreach ($posts as $post) {
             $post_id = $post->ID;
 
-            if (\Elementor\Plugin::$instance->db->is_built_with_elementor($post_id)) {
-                $document = \Elementor\Plugin::$instance->documents->get($post_id);
-                $content = $document->get_elements_data();
+            $content = $this->get_elements_data($post_id);
 
+            if (null !== $content) {
                 $page_forms = $this->find_elementor_forms($content);
 
                 foreach ($page_forms as $form) {
@@ -109,10 +136,9 @@ class Emailchef_Drivers_Forms_Elementor extends Emailchef_Drivers_Forms_Abstract
             $post_id = $matches[2];   // Estrae l'ID del post
             $form_id = $matches[3];   // Estrae l'ID del form
 
-            if (\Elementor\Plugin::$instance->db->is_built_with_elementor($post_id)) {
-                $document = \Elementor\Plugin::$instance->documents->get($post_id);
-                $content = $document->get_elements_data();
+            $content = $this->get_elements_data($post_id);
 
+            if (null !== $content) {
                 $form = $this->find_form_by_id($content, $form_id);
 
                 if ($form) {

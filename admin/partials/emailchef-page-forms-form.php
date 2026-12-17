@@ -46,15 +46,15 @@
                                 <tr data-id="<?php echo htmlentities($field['id'], ENT_QUOTES) ?>">
                                     <td class="_nopadding">
                                         <?php echo htmlentities($field['title'], ENT_QUOTES) ?>
-                                        <?php if($field['error']){ ?>
+                                        <?php if(!empty($field['error'])){ ?>
                                           <small class="error-field"> [<?php echo htmlentities($field['error'], ENT_QUOTES) ?>] </small>
 
                                         <?php } ?>
                                     </td>
                                     <td class="_nopadding">
-                                        <select name="field[<?php echo htmlentities($field['id'], ENT_QUOTES) ?>]" <?php if($field['error']){ ?>disabled<?php } ?>>
+                                        <select name="field[<?php echo htmlentities($field['id'], ENT_QUOTES) ?>]" <?php if(!empty($field['error'])){ ?>disabled<?php } ?>>
                                             <option value="">-</option>
-                                            <?php if(!$field['error']){
+                                            <?php if(empty($field['error'])){
                                              foreach ($formData['listFields'] as $field2) {
                                                 ?>
                                                 <option

@@ -90,19 +90,23 @@
                 e.preventDefault();
                 $('.accordion-section-content .loading', that).show();
                 $('.accordion-section-content .content', that).hide();
-                $.post(ajaxurl, $.extend(data, {
+                $.post(ajaxurl, $.extend({}, data, {
                     'create': 1,
                     'data': $('form', that).serialize()
                 }), function (response) {
                     reloadAccordionActivated(that, data, response);
+                }).fail(function (xhr) {
+                    showAccordionError(that, xhr);
                 });
             });
             $('form', that).submit(function (e) {
                 e.preventDefault();
                 $('.accordion-section-content .loading', that).show();
                 $('.accordion-section-content .content', that).hide();
-                $.post(ajaxurl, $.extend(data, {'data': $('form', that).serialize()}), function (response) {
+                $.post(ajaxurl, $.extend({}, data, {'data': $('form', that).serialize()}), function (response) {
                     reloadAccordionActivated(that, data, response);
+                }).fail(function (xhr) {
+                    showAccordionError(that, xhr);
                 });
             });
         };
@@ -119,9 +123,42 @@
 
             jQuery.post(ajaxurl, data, function (response) {
                 reloadAccordionActivated(that, data, response);
-            }).fail(function(){
-				window.location.href = urlToSettingsPage;
-			});
+            }).fail(function (xhr) {
+                showAccordionError(that, xhr);
+            });
+        };
+        var showAccordionError = function (that, xhr) {
+            // WordPress returns -1 when the AJAX nonce fails verification.
+            var nonceFailed = xhr.status === 403 && (xhr.responseText || '').trim() === '-1';
+            var message = emailchefI18n.form_load_error;
+            if (nonceFailed) {
+                message = emailchefI18n.form_session_error;
+            } else if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+                message += ' ' + xhr.responseJSON.data.message;
+            } else if (xhr.status) {
+                message += ' (HTTP ' + xhr.status + ')';
+            }
+
+            var retry = $('<button type="button" class="button"></button>')
+                .text(nonceFailed ? emailchefI18n.reload_page : emailchefI18n.retry);
+            retry.on('click', function (e) {
+                e.preventDefault();
+                if (nonceFailed) {
+                    window.location.reload();
+                } else {
+                    reloadAccordion(that);
+                }
+            });
+
+            $('.accordion-section-content .loading', that).hide();
+            $('.accordion-section-content .content', that)
+                .empty()
+                .append(
+                    $('<div class="notice notice-error inline"></div>')
+                        .append($('<p></p>').text(message))
+                        .append($('<p></p>').append(retry))
+                )
+                .show();
         };
         $('.emailchef-form .accordion-section').each(function () {
             var that = $(this);

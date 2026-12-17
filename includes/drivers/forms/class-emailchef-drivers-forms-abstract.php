@@ -83,7 +83,7 @@ abstract class Emailchef_Drivers_Forms_Abstract
         $formFields = $this->getFormFields($id);
 
         // saved fields
-        $savedFields = $form['field'];
+        $savedFields = isset($form['field']) && is_array($form['field']) ? $form['field'] : array();
 
         return array(
             'lists' => $lists,
