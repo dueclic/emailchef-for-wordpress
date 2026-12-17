@@ -128,23 +128,26 @@
             });
         };
         var showAccordionError = function (that, xhr) {
-            // Expired nonce or missing capability: reload the page to get a fresh session.
-            if (xhr.status === 403 || xhr.responseText === '-1' || xhr.responseText === '0') {
-                window.location.href = urlToSettingsPage;
-                return;
-            }
-
+            // WordPress returns -1 when the AJAX nonce fails verification.
+            var nonceFailed = xhr.status === 403 && (xhr.responseText || '').trim() === '-1';
             var message = emailchefI18n.form_load_error;
-            if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+            if (nonceFailed) {
+                message = emailchefI18n.form_session_error;
+            } else if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
                 message += ' ' + xhr.responseJSON.data.message;
             } else if (xhr.status) {
                 message += ' (HTTP ' + xhr.status + ')';
             }
 
-            var retry = $('<button type="button" class="button"></button>').text(emailchefI18n.retry);
+            var retry = $('<button type="button" class="button"></button>')
+                .text(nonceFailed ? emailchefI18n.reload_page : emailchefI18n.retry);
             retry.on('click', function (e) {
                 e.preventDefault();
-                reloadAccordion(that);
+                if (nonceFailed) {
+                    window.location.reload();
+                } else {
+                    reloadAccordion(that);
+                }
             });
 
             $('.accordion-section-content .loading', that).hide();

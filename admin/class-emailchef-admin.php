@@ -75,11 +75,15 @@ class Emailchef_Admin {
         if ( $hook != 'toplevel_page_emailchef' && $hook != 'emailchef_page_emailchef-options' ) {
             return;
         }
-        wp_enqueue_script( $this->plugin_name.'-admin' , plugin_dir_url( __FILE__ ) . 'js/emailchef-admin.js', array( 'jquery' ), $this->version, false );
+        $script = 'js/emailchef-admin.js';
+        $script_version = filemtime( plugin_dir_path( __FILE__ ) . $script );
+        wp_enqueue_script( $this->plugin_name.'-admin', plugin_dir_url( __FILE__ ) . $script, array( 'jquery' ), $script_version ?: $this->version, false );
         wp_localize_script($this->plugin_name.'-admin', 'emailchefI18n', [
             'disconnect_account_confirm' => __('Are you sure you want to disconnect your account?', 'emailchef'),
             'nonce' => wp_create_nonce('emailchef_ajax_nonce'),
             'form_load_error' => __('Unable to load the form settings.', 'emailchef'),
+            'form_session_error' => __('The request could not be verified. Reload the page and try again.', 'emailchef'),
+            'reload_page' => __('Reload page', 'emailchef'),
             'retry' => __('Retry', 'emailchef'),
         ] );
     }
@@ -296,36 +300,11 @@ class Emailchef_Admin {
         $consumer_key = $settings['consumer_key'];
         $consumer_secret = $settings['consumer_secret'];
 
-        if ( isset( $formData['listId'] ) && $formData['listId'] !== null ) {
-
-            $idIntegration = null;
-            $found         = false;
-
-            $getListsIntegration = new GetListsIntegrationCommand();
-            $integrations        = $getListsIntegration->execute( $consumer_key, $consumer_secret, $formData['listId'] );
-
-            foreach ( $integrations as $integration ) {
-                if ( $integration->id == 5 && $integration->website == get_site_url() ) {
-
-                    $idIntegration = $integration->row_id;
-                    $found         = true;
-                }
-            }
-
-            if ( $found ) {
-                /**
-                 * Update integration logo
-                 */
-
-                $updateListsIntegration = new UpdateListsIntegrationCommand();
-                $updateListsIntegration->execute( $consumer_key, $consumer_secret, $formData['listId'], $idIntegration );
-
-            } else {
-                /**
-                 * Create integration logo
-                 */
-                $createListsIntegration = new CreateListsIntegrationCommand();
-                $createListsIntegration->execute( $consumer_key, $consumer_secret, $formData['listId'] );
+        if ( $data && isset( $formData['listId'] ) ) {
+            try {
+                $this->sync_list_integration( $consumer_key, $consumer_secret, $formData['listId'] );
+            } catch ( \Exception $e ) {
+                error_log( sprintf( '[emailchef] Unable to sync list integration: %s', $e->getMessage() ) );
             }
         }
 
@@ -352,5 +331,19 @@ class Emailchef_Admin {
         }
 
         include plugin_dir_path( __FILE__ ) . 'partials/emailchef-page-forms-form.php';
+    }
+
+    private function sync_list_integration( $consumer_key, $consumer_secret, $list_id ) {
+        $integrations = ( new GetListsIntegrationCommand() )->execute( $consumer_key, $consumer_secret, $list_id );
+        $site_url = get_site_url();
+
+        foreach ( $integrations as $integration ) {
+            if ( $integration->id == 5 && $integration->website == $site_url ) {
+                ( new UpdateListsIntegrationCommand() )->execute( $consumer_key, $consumer_secret, $list_id, $integration->row_id );
+                return;
+            }
+        }
+
+        ( new CreateListsIntegrationCommand() )->execute( $consumer_key, $consumer_secret, $list_id );
     }
 }
