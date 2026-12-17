@@ -10,7 +10,7 @@ class Emailchef_Drivers_Forms_ContactForm7 extends Emailchef_Drivers_Forms_Abstr
     {
         global $wpdb;
         $sql = "
-    SELECT id, post_title
+    SELECT ID, post_title
     FROM $wpdb->posts
     WHERE
       (`post_type` = 'wpcf7_contact_form')
@@ -18,8 +18,8 @@ class Emailchef_Drivers_Forms_ContactForm7 extends Emailchef_Drivers_Forms_Abstr
         $ret = array();
         foreach ($wpdb->get_results($sql) as $key => $row) {
             $ret[] = array(
-                'id' => $row->id,
-                'title' => sprintf(__('<strong>%s</strong> - page ID %s', 'emailchef'), $row->post_title, $row->id),
+                'id' => $row->ID,
+                'title' => sprintf(__('<strong>%s</strong> - page ID %s', 'emailchef'), $row->post_title, $row->ID),
             );
         }
 
@@ -28,19 +28,22 @@ class Emailchef_Drivers_Forms_ContactForm7 extends Emailchef_Drivers_Forms_Abstr
 
     public function getFormFields($id)
     {
-        $content = get_post_field('post_content', $id);
+        $contactForm = WPCF7_ContactForm::get_instance($id);
+        if (!$contactForm) {
+            return array();
+        }
 
-        $shortcodes = WPCF7_ShortcodeManager::get_instance();
-        $fields = $shortcodes->scan_shortcode($content);
+        // Only form-tags carrying a name attribute are submitted fields (skips submit buttons etc.).
+        $tags = $contactForm->scan_form_tags(array('feature' => 'name-attr'));
         $ret = array();
 
-        foreach ($fields as $field) {
-            if ($field['type'] == 'submit') {
+        foreach ($tags as $tag) {
+            if (empty($tag->name)) {
                 continue;
             }
             $ret[] = array(
-                'id' => $field['name'],
-                'title' => $field['name'],
+                'id' => $tag->name,
+                'title' => $tag->name,
             );
         }
 

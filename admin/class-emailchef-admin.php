@@ -79,6 +79,8 @@ class Emailchef_Admin {
         wp_localize_script($this->plugin_name.'-admin', 'emailchefI18n', [
             'disconnect_account_confirm' => __('Are you sure you want to disconnect your account?', 'emailchef'),
             'nonce' => wp_create_nonce('emailchef_ajax_nonce'),
+            'form_load_error' => __('Unable to load the form settings.', 'emailchef'),
+            'retry' => __('Retry', 'emailchef'),
         ] );
     }
 
@@ -222,15 +224,37 @@ class Emailchef_Admin {
 
     /**
      * Called by ajax in forms page to get or save form.
+     *
+     * Errors are returned as a JSON error (HTTP 500) carrying a message, so the
+     * forms page can show them inside the form panel instead of failing blindly.
      */
     public function page_forms_ajax_form() {
-        global $wpdb; // this is how you get access to the database
-
         check_ajax_referer('emailchef_ajax_nonce', 'nonce');
 
         if ( ! current_user_can('manage_options') ) {
             wp_send_json_error(null, 403);
         }
+
+        ob_start();
+        try {
+            $this->render_forms_ajax_form();
+            $html = ob_get_clean();
+        } catch ( \Throwable $e ) {
+            ob_end_clean();
+            error_log( sprintf( '[emailchef] Unable to load form settings: %s in %s:%d', $e->getMessage(), $e->getFile(), $e->getLine() ) );
+            wp_send_json_error( array( 'message' => $e->getMessage() ), 500 );
+        }
+
+        echo $html;
+        wp_die(); // this is required to terminate immediately and return a proper response
+    }
+
+    /**
+     * Loads (and optionally saves) the mapping of one form and outputs its settings panel.
+     *
+     * @throws \Exception
+     */
+    private function render_forms_ajax_form() {
         include_once plugin_dir_path( __FILE__ ) . '../includes/class-emailchef-forms-option.php';
         include_once plugin_dir_path( __FILE__ ) . '../includes/drivers/class-emailchef-drivers-forms.php';
 
@@ -328,6 +352,5 @@ class Emailchef_Admin {
         }
 
         include plugin_dir_path( __FILE__ ) . 'partials/emailchef-page-forms-form.php';
-        wp_die(); // this is required to terminate immediately and return a proper response
     }
 }
